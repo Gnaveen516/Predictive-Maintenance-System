@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(120deg, #1f1c2c, #3c3b52, #2b2c3f);
+            color: #f0f0f0;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .dark-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.6);
+            pointer-events: none;
+            z-index: 1001;
+            transition: opacity 0.3s ease;
+        }
+        .dark-overlay.show {
+            display: block;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Background Particles Layer */
+        #tsparticles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none; /* allows clicks through particles */
+        background: transparent;
+        }
+
+        body > *:not(#tsparticles) {
+        position: relative;
+        z-index: 1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            width: 100%;
+            background: rgba(25, 25, 25, 0.95);
+            box-shadow: 0 4px 10px rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            position: sticky;
+            top: 0;
+            z-index: 1500;
+        }
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .header-left h1 {
+            font-size: 2.7rem;
+            color: #00eaff;
+            background: linear-gradient(to right, #00eaff, #00ffb3);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-left p {
+            font-size: 1rem;
+            color: #aaa;
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        nav button {
+            background: linear-gradient(to right, #00c3ff, #0077ff);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        nav button:hover {
+            transform: scale(1.1);
+            background: linear-gradient(to right, #00ffcc, #0077ff);
+            color: black;
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 24px;
+            cursor: pointer;
+            z-index: 1003;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            background: #fff;
+            border-radius: 3px;
+            transition: 0.4s;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        @media (max-width: 958px) {
+            .menu-toggle {
+                display: flex;
+                z-index: 1101;
+            }
+
+            nav.nav-links {
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                flex-direction: column;
+                background: rgba(0, 0, 0, 0.95);
+                padding: 15px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0, 255, 255, 0.3);
+                display: none;
+                z-index: 1208 !important;
+            }
+
+            nav.nav-links.active {
+                display: flex;
+            }
+
+            body.nav-open::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1001;
+            }
+        }
+
+        #scrollUpBtn {
+            position: fixed !important;
+            bottom: 20px !important;
+            right: 20px !important;
+            width: 50px;
+            height: 50px;
+            display: none;
+            background: linear-gradient(to right, #00eaff, #00ffb3);
+            color: black;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 16px rgba(0, 255, 255, 0.3);
+            transition: opacity 0.4s ease, transform 0.3s ease;
+            opacity: 0;
+            z-index: 9999 !important;
+         
+        }
+
+        #scrollUpBtn.show {
+            display: flex;
+            opacity: 1;
+            animation: bounce 1.5s infinite;
+        }
+
+        #scrollUpBtn:hover {
+            background: linear-gradient(to right, #00c3ff, #0077ff);
+            transform: scale(1.1);
+            color: white;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        #scrollUpBtn i {
+            color: black;
+            font-size: 22px;
+            z-index: 2;
+            position: absolute;
+            }
+
+            .progress-ring {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            transform: rotate(-90deg);
+            }
+
+            .progress-ring circle {
+            fill: none;
+            stroke-width: 6;
+            }
+
+            .ring-bg {
+            stroke: #000;
+            opacity: 0.2;
+            }
+
+            .ring-progress {
+            stroke: #ffffff;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 0.3s, stroke 0.4s ease-in-out;
+            }
+
+        .intro {
+            position: relative;
+            background: url('background-intro.png') center/cover no-repeat;
+            width: 70%;
+            max-width: 1200px;
+            min-height: 600px;
+            padding: 100px 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 255, 255, 0.4);
+            margin-bottom: 30px;
+            margin-top: 40px;
+            overflow: hidden;
+            z-index: 0 !important;
+
+            /* Flex center content */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .intro::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 0 !important;
+        }
+        .intro, .container {
+            z-index: 10;
+            position: relative;
+        }
+        .intro h2, .intro p {
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideIn 1s ease forwards;
+        }
+        .intro h2 {
+            font-size: 2.7rem;
+            color: #00d9ff;
+            text-shadow: 2px 2px 4px black;
+            margin-bottom: 20px;
+        }
+        .intro p {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            margin-top: 20px;
+            text-shadow: 1px 1px 3px black;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .get-started {
+            background: linear-gradient(to right, #f6e05e, #ffb347);
+            color: black;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: 0.3s;
+            z-index: 1;
+            position: relative;
+        }
+        .get-started:hover {
+            background: linear-gradient(to right, #00c3ff, #00ffb3);
+            color: black;
+            transform: scale(1.1);
+        }
+
+
+        .container {
+            width: 70%;
+            max-width: 1200px;
+            margin: 40px 0;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 255, 255, 0.3);
+        }
+
+        .section {
+            padding: 30px 0;
+        }
+        .section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            color: #00eaff;
+        }
+
+        .card-container {
+            width: 100%;
+            display: flex;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-top: 25px;
+            box-shadow: 0 8px 16px rgba(0, 255, 255, 0.2);
+        }
+
+        .card {
+            min-width: 100%;
+            height: 500px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            transition: transform 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+        }
+
+        .card .card-text {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #f0f0f0;
+            font-size: 1.1rem;
+            border-radius: 0 0 15px 15px;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .card:hover .card-text {
+            opacity: 1;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            transition: opacity 0.3s ease;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+            gap: 10px;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .carousel-wrapper:hover .carousel-dots {
+            opacity: 1;
+        }
+
+        .carousel-dots .dot {
+            width: 12px;
+            height: 12px;
+            background: #999;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.4s, transform 0.3s;
+        }
+
+        .carousel-dots .dot.active {
+            background: #00eaff;
+            transform: scale(1.2);
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="dark-overlay" id="darkOverlay"></div>
+
+    <div id="tsparticles"></div>
+    <header>
+        <div class="header-left">
+            <h1>Predictive Maintenance System</h1>
+            <p>Smart solutions for proactive machinery maintenance</p>
+        </div>
+        <div class="menu-toggle" id="menu-toggle">
+            <span></span><span></span><span></span>
+        </div>
+        <nav class="nav-links">
+            <button onclick="scrollToSection('workflow')">Workflow</button>
+            <button onclick="scrollToSection('benefits')">Benefits</button>
+            <button onclick="scrollToSection('features')">Features</button>
+            <button onclick="scrollToSection('technologies')">Technologies</button>
+            <button onclick="window.location.href='combined.html?mode=register'">Login</button>
+            <button onclick="window.location.href='combined.html?mode=login'">Register</button>
+        </nav>
+
+    </header>
+
+    <div id="scrollUpBtn" onclick="scrollToTop()">
+        <svg viewBox="0 0 100 100" class="progress-ring">
+            <circle class="ring-bg" cx="50" cy="50" r="45" />
+            <circle class="ring-progress" cx="50" cy="50" r="45" />
+        </svg>
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+
+    <div class="intro section">
+        <h2>Welcome to Predictive Maintenance</h2>
+        <p>Predictive Maintenance (PdM) is a proactive maintenance strategy that uses data analysis and machine learning to predict equipment failures before they occur. It helps industries reduce downtime, optimize maintenance schedules, and extend asset lifespan. Unlike reactive maintenance, which fixes issues after failure, PdM prevents unexpected breakdowns by analyzing historical data.</p>
+        <button class="get-started">Get Started</button>
+    </div>
+
+
+    <div class="container">
+        <div class="workflow section">
+            <h2>Workflow of Predictive Maintenance</h2>
+            <div class="carousel-wrapper">
+                <div class="card-container" id="workflow-cards">
+                    <div class="card" style="background-image: url('1card1.png');">
+                        <div class="card-text">Predictive maintenance involves the continuous collection and analysis of data from industrial machinery to anticipate potential failures before they occur. This proactive approach helps businesses reduce unexpected downtimes and increase efficiency.</div>
+                    </div>
+                    <div class="card" style="background-image: url('1card2.png');">
+                        <div class="card-text">A crucial step in predictive maintenance is data preprocessing. Collected data undergoes cleaning and transformation to remove noise, inconsistencies, and redundancies, ensuring high-quality input for predictive models.</div>
+                    </div>
+                    <div class="card" style="background-image: url('1card3.png');">
+                        <div class="card-text">Advanced machine learning algorithms, such as Random Forest and Neural Networks, analyze historical and real-time data to identify trends and anomalies that indicate potential failures.</div>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="workflow-dots"></div>
+            </div>    
+        </div>
+
+        <div class="benefits section">
+            <h2>Benefits of Predicting Failures</h2>
+            <div class="carousel-wrapper">
+                <div class="card-container" id="benefits-cards">
+                    <div class="card" style="background-image: url('2card1.png');">
+                        <div class="card-text">Implementing predictive maintenance can drastically reduce operational costs by addressing minor faults before they turn into major failures. This proactive strategy helps industries save millions annually.</div>
+                    </div>
+                    <div class="card" style="background-image: url('2card2.png');">
+                        <div class="card-text">By minimizing unexpected downtimes, predictive maintenance ensures uninterrupted productivity, leading to increased operational efficiency and higher revenue generation.</div>
+                    </div>
+                    <div class="card" style="background-image: url('2card3.png');">
+                        <div class="card-text">Extending the lifespan of machinery is another key benefit. Proper maintenance scheduling prevents excessive wear and tear, allowing industries to maximize the return on investment in their equipment.</div>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="benefits-dots"></div>
+            </div>
+        </div>
+
+        <div class="features section">
+            <h2>Features of Our Predictive Maintenance System</h2>
+            <div class="carousel-wrapper">
+                <div class="card-container" id="features-cards">
+                    <div class="card" style="background-image: url('3card1.png');">
+                        <div class="card-text">Our system provides real-time monitoring, offering instant updates on the condition of industrial machinery to ensure quick action when anomalies are detected.</div>
+                    </div>
+                    <div class="card" style="background-image: url('3card2.png');">
+                        <div class="card-text">AI-driven predictive analytics leverage advanced algorithms to deliver highly accurate failure predictions, reducing false alarms and ensuring precise maintenance scheduling.</div>
+                    </div>
+                    <div class="card" style="background-image: url('3card3.png');">
+                        <div class="card-text">A user-friendly dashboard with interactive visualizations helps maintenance teams understand the health of equipment, view predictive insights, and take informed decisions.</div>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="features-dots"></div>
+            </div>
+        </div>
+
+        <div class="technologies section">
+            <h2>Technologies Used</h2>
+            <div class="carousel-wrapper">
+                <div class="card-container" id="technologies-cards">
+                    <div class="card" style="background-image: url('4card1.png');">
+                        <div class="card-text">Our predictive maintenance system is built on Python, utilizing libraries such as Pandas, NumPy, and Scikit-learn for data processing, analysis, and machine learning.</div>
+                    </div>
+                    <div class="card" style="background-image: url('4card2.png');">
+                        <div class="card-text">We employ FastAPI to develop a lightweight, high-performance backend that enables real-time data processing and predictive analysis with minimal latency.</div>
+                    </div>
+                    <div class="card" style="background-image: url('4card3.png');">
+                        <div class="card-text">For model training and deployment, we leverage cloud-based solutions such as AWS and Google Cloud, ensuring scalability and seamless integration with industrial infrastructure.</div>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="technologies-dots"></div>
+            </div>
+        </div>
+    </div>
+   
+    <script>
+        // Smooth scroll to top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function toggleMenu() {
+            const nav = document.querySelector("nav.nav-links");
+            nav.classList.toggle("active");
+        }
+
+        // Wait until DOM is fully loaded
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const toggle = document.getElementById("menu-toggle");
+            const nav = document.querySelector("nav.nav-links");
+            const overlay = document.getElementById("darkOverlay");
+
+            // Add spans to hamburger icon
+            toggle.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggle.classList.toggle("active");
+                nav.classList.toggle("active");
+                overlay.classList.toggle("show");
+            });
+
+            document.addEventListener("click", function (e) {
+                if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+                toggle.classList.remove("active");
+                nav.classList.remove("active");
+                overlay.classList.remove("show");
+                }
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") {
+                toggle.classList.remove("active");
+                nav.classList.remove("active");
+                overlay.classList.remove("show");
+                }
+            });
+
+
+            // Show/hide scroll-up button
+            window.addEventListener('scroll', () => {
+                const scrollBtn = document.getElementById("scrollUpBtn");
+                console.log("Scrolled to: " + window.scrollY); // ✅ Debug
+                if (window.scrollY > 150) {
+                    scrollBtn.classList.add("show");
+                } else {
+                    scrollBtn.classList.remove("show");
+                }
+            });
+
+            // Auto-scroll function for cards
+            const cardIndices = {};
+            const autoScrollIntervals = {};
+
+            function autoScroll(containerId) {
+                const container = document.getElementById(containerId);
+                const cards = container.children;
+                const total = cards.length;
+
+                const dotContainerId = containerId.replace("-cards", "-dots");
+                const dotContainer = document.getElementById(dotContainerId);
+
+                // Create dots
+                dotContainer.innerHTML = "";
+                for (let i = 0; i < total; i++) {
+                const dot = document.createElement("div");
+                dot.classList.add("dot");
+                if (i === 0) dot.classList.add("active");
+
+                dot.addEventListener("click", () => {
+                    cardIndices[containerId] = i;
+                    updateSlide(containerId);
+                });
+
+                dotContainer.appendChild(dot);
+                }
+
+                cardIndices[containerId] = 0;
+
+                function updateSlide(containerId) {
+                const index = cardIndices[containerId];
+                for (let i = 0; i < total; i++) {
+                    cards[i].style.transform = `translateX(-${index * 100}%)`;
+                }
+
+                // Update active dot
+                const dots = dotContainer.querySelectorAll(".dot");
+                dots.forEach(dot => dot.classList.remove("active"));
+                dots[index].classList.add("active");
+                }
+
+                function nextCard() {
+                cardIndices[containerId] = (cardIndices[containerId] + 1) % total;
+                updateSlide(containerId);
+                }
+
+                autoScrollIntervals[containerId] = setInterval(nextCard, 2500);
+
+                container.parentElement.addEventListener("mouseenter", () => {
+                clearInterval(autoScrollIntervals[containerId]);
+                });
+
+                container.parentElement.addEventListener("mouseleave", () => {
+                autoScrollIntervals[containerId] = setInterval(nextCard, 2500);
+                });
+            }
+
+            // In DOMContentLoaded, call:
+            autoScroll("workflow-cards");
+            autoScroll("benefits-cards");
+            autoScroll("features-cards");
+            autoScroll("technologies-cards");
+
+            // Smooth section scroll
+            window.scrollToSection = function (sectionClass) {
+                const section = document.querySelector(`.${sectionClass}`);
+                if (section) {
+                    section.scrollIntoView({ behavior: "smooth" });
+                }
+            };
+
+            // Redirect Get Started button to register page
+            const getStartedBtn = document.querySelector(".get-started");
+            if (getStartedBtn) {
+                getStartedBtn.addEventListener("click", function () {
+                    window.location.href = "combined.html?mode=login";
+                });
+            }
+
+            // Initialize particles
+            tsParticles.load("tsparticles", {
+                fullScreen: { enable: false },
+                background: { color: { value: "transparent" } },
+                particles: {
+                    number: { value: 150, density: { enable: true, area: 900 } },
+                    color: { value: ["#00eaff", "#00ffb3", "#ff6ec4"] },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5, random: true },
+                    size: { value: 2.5, random: true },
+                    move: {
+                        enable: true,
+                        speed: 1.4,
+                        direction: "none",
+                        outModes: { default: "out" }
+                    },
+                    links: {
+                        enable: true,
+                        distance: 120,
+                        color: "#00eaff",
+                        opacity: 0.25,
+                        width: 1
+                    }
+                },
+                interactivity: {
+                    events: {
+                        onHover: { enable: true, mode: "repulse" }
+                    },
+                    modes: {
+                        repulse: { distance: 80 }
+                    }
+                },
+                detectRetina: true
+            });
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const scrollBtn = document.getElementById("scrollUpBtn");
+            const ringProgress = document.querySelector(".ring-progress");
+            const radius = 45;
+            const circumference = 2 * Math.PI * radius;
+
+            ringProgress.style.strokeDasharray = `${circumference}`;
+
+            function updateScroll() {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = scrollTop / docHeight;
+                const offset = circumference * (1 - scrollPercent);
+                ringProgress.style.strokeDashoffset = offset;
+
+                // Animate stroke color based on scroll percent
+                const hue = scrollPercent * 120; // 0 to 120 (cyan → green → red)
+                const color = `hsl(${hue}, 100%, 60%)`;
+                ringProgress.style.stroke = color;
+
+                if (scrollTop > 100) {
+                    scrollBtn.style.display = "flex";
+                } else {
+                    scrollBtn.style.display = "none";
+                }
+            }
+
+            window.addEventListener("scroll", updateScroll);
+            updateScroll(); // initial call
+        });
+    </script>
+    
+</body>
+</html>

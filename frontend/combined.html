@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auth Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .auth-container {
+      position: relative;
+      width: 900px;
+      min-height: 500px;
+      background: #0d1117;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start; /* was center */
+      align-items: center;
+      padding: 30px 0; /* Add vertical spacing */
+    }
+    .forms-wrapper {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-container {
+      width: 50%;
+      transition: all 0.4s ease;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px;
+      color: white;
+    }
+
+    .form-container.active {
+      display: flex;
+    }
+
+    .form-container h1 {
+      font-size: 2rem;
+      color: #00d9ff;
+      margin-bottom: 20px;
+    }
+
+    .form-container form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    #register-form,
+    #login-form {
+      width: 100%;
+    }
+
+    #register-form-section,
+    #login-form-section {
+      width: 50%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #register-form-section.active,
+    #login-form-section.active {
+      display: flex;
+    }
+
+    /* Forgot Password Forms Styling */
+    #forgot-email-form,
+    #reset-password-form {
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+      color: white;
+    }
+
+    #forgot-email-form h1,
+    #reset-password-form h1 {
+      font-size: 2rem;
+      color: #00d9ff;
+      margin-bottom: 20px;
+    }
+
+    #forgot-email-form input,
+    #reset-password-form input {
+      padding: 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+      background-color: #fff;
+      color: #000;
+    }
+
+    #forgot-email-form button,
+    #reset-password-form button {
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #forgot-email-form button:hover,
+    #reset-password-form button:hover {
+      background: #0056b3;
+    }
+
+    #forgot-email-form .error-message,
+    #reset-password-form .error-message {
+      color: red;
+      font-size: 0.9rem;
+      margin-top: -8px;
+      margin-bottom: 10px;
+    }
+
+    #forgot-email-form p a,
+    #reset-password-form p a {
+      color: #00bcd4;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .success-message {
+      font-size: 1rem;
+      color: #28a745;
+      font-weight: bold;
+    }
+
+
+    .input-icon {
+      position: relative;
+    }
+
+    .input-icon i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+    }
+
+    .input-icon input {
+      padding: 12px 12px 12px 38px;
+      width: 100%;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+      background-color: #fff;
+      color: #000;
+    }
+
+    button {
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(
+        to left,
+        rgba(0, 123, 255, 0.8) 0%,
+        rgba(0, 123, 255, 0.6) 50%,
+        rgba(0, 123, 255, 0.3) 100%
+      );
+      backdrop-filter: blur(88px);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px;
+      z-index: 2;
+      border-radius: 0 100px 100px 0;
+      transition: all 0.6s ease-in-out;
+      box-shadow: 0 0 40px rgba(0, 123, 255, 0.6);
+      left: 0;
+    }
+
+    .auth-container.active .overlay {
+      left: 50%;
+      border-radius: 100px 0 0 100px;
+    }
+
+    .overlay-content h1 {
+      font-size: 2.20rem;
+      margin-bottom: 10px;
+    }
+
+    .overlay-content p {
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    /* Gradient Red and Green Text Base */
+    .subtext {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 3px;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: block;
+      -webkit-text-fill-color: transparent;
+      transition: background 0.5s ease;
+    }
+
+    /* Red gradient for "Not yet registered?" */
+    .subtext-red {
+      background-image: linear-gradient(to right, #ff416c, #ff4b2b);
+    }
+
+    /* Green gradient for "Already have an account?" */
+    .subtext-green {
+      background-image: linear-gradient(to right, #00c853, #64dd17);
+    }
+
+
+    .toggle-btn {
+      margin-top: 0;
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .toggle-btn:hover {
+      background: white;
+      color: #007bff;
+    }
+
+    .fade-in {
+      opacity: 0;
+      animation: fadeIn 0.6s forwards;
+    }
+
+    .fade-out {
+      opacity: 1;
+      animation: fadeOut 0.3s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-10px); }
+    }
+
+    /* Password container to hold visibility toggle */
+    .password-container {
+      position: relative;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    /* Left icon (fixed lock icon) */
+    .icon-left {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+    }
+
+    .password-container input {
+      width: 100%;
+      padding-right: 40px; /* Space for toggle button */
+    }
+
+    /* Toggle password button */
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 33%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      color: #0b0b0b;
+      cursor: pointer;
+      display: none;
+      z-index: 1;
+     
+    }
+
+    .password-container input:not(:placeholder-shown) ~ .toggle-password {
+      display: block; /* Show only when typing */
+    }
+
+    .toggle-password i {
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      color: #0b0b0b;
+      display: inline-block;
+    }
+
+    /* Smooth lock to unlock rotation (in place) */
+    .toggle-password i.locked {
+      transform: rotate(0deg);
+    }
+
+    .toggle-password i.unlocked {
+      transform: rotate(20deg);
+    }
+    /* No hover effect */
+    .toggle-password:hover {
+      background: none;
+      color: #aaa;
+    }
+
+    /* Strength indicator bar container */
+    .password-strength {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: -8px;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .strength-indicator {
+      height: 8px;
+      width: 70%;
+      border-radius: 6px;
+      background-color: #ddd;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease-in-out;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.2); /* Elegant translucent border */
+    }
+
+    .strength-indicator::before {
+      content: "";
+      position: absolute;
+      height: 100%;
+      left: 0;
+      top: 0;
+      width: 0%;
+      border-radius: 6px;
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    /* Dynamic classes for bar progress */
+    .strength-bar-weak::before {
+      width: 33%;
+      background: linear-gradient(to right, #ff4e50, #f9d423);
+    }
+
+    .strength-bar-medium::before {
+      width: 66%;
+      background: linear-gradient(to right, #f9d423, #ffdd00);
+    }
+
+    .strength-bar-strong::before {
+      width: 100%;
+      background: linear-gradient(to right, #00c9ff, #92fe9d);
+    }
+
+    .strength-text {
+      font-size: 0.9rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 10px;
+      transition: color 0.3s;
+      color: white;
+      background: transparent;
+
+    }
+
+    /* Strength classes */
+    .strength-bar-weak {
+      background-color: red;
+      width: 33%;
+    }
+    .strength-bar-medium {
+      background-color: orange;
+      width: 66%;
+    }
+    .strength-bar-strong {
+      background-color: green;
+      width: 100%;
+    }
+    .strength-text.weak { color: #ff4e50; }
+    .strength-text.medium { color: #ffc107; }
+    .strength-text.strong { color: #00e676; }
+
+    /* Error messages */
+    .error-message {
+      color: red;
+      font-size: 0.9rem;
+      margin-top: -8px;
+      margin-bottom: 10px;
+    }
+
+
+    /* Shake animation */
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    /* Tooltip styling */
+    .tooltip-msg {
+      position: absolute;
+      top: -22px;
+      left: 10px;
+      background: #ff4e50;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateY(5px);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .tooltip-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #confirm-shake-wrapper {
+      position: relative;
+    }
+
+    #register-confirm.disabled-confirm {
+      background-color: #eee;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    @keyframes multicolorFade {
+      0%   { color: #00d9ff; }
+      25%  { color: #6c63ff; }
+      50%  { color: #00e676; }
+      75%  { color: #22d3ee; }
+      100% { color: #8e44ff; }
+    }
+
+    .wave-span {
+      display: inline-block;
+      animation: multicolorFade 3s infinite;
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      z-index: 9999;
+    }
+
+    .fab:hover {
+      background-color: #218838;
+      transform: translateY(-2px);
+    }
+
+    .loader-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .success-message {
+      font-size: 1.25rem;
+      color: #28a745;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .loader {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-top: 4px solid #007bff;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="auth-container" id="authContainer">
+    <div class="forms-wrapper">
+      <!-- Register Form -->
+      <div class="form-container register-form" id="register-form-section">
+        <form id="register-form">
+          <h1>Register</h1>
+          <div class="input-icon">
+            <i class="fas fa-user-plus"></i>
+            <input type="text" id="register-username" placeholder="Username" required />
+          </div>
+          <div class="error-message" id="username-error"></div>
+          <div class="input-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="register-email" placeholder="Email" required />
+          </div>
+          <div class="error-message" id="email-error"></div>
+          <div class="input-icon password-container">
+            <i class="fas fa-lock icon-left"></i>
+            <input type="password" id="register-password" placeholder="Password" required oninput="toggleVisibilityIcon(this)" />
+            <button type="button" class="toggle-password" onclick="togglePassword('register-password', this)">
+              <i class="fas fa-lock locked"></i>
+            </button>
+          </div>
+          <div class="password-strength" id="password-strength">
+            <div class="strength-indicator" id="strength-bar"></div>
+            <span class="strength-text" id="strength-text"></span>
+          </div>
+          <div class="input-icon password-container shake-container" id="confirm-shake-wrapper">
+            <div class="tooltip-msg" id="confirm-tooltip">Please Enter Password First.</div>
+            <i class="fas fa-lock icon-left"></i>
+            <input type="password" id="register-confirm" placeholder="Confirm Password" class="disabled-confirm" onfocus="checkIfPasswordEntered()" />
+            <button type="button" class="toggle-password" onclick="togglePassword('register-confirm', this)">
+              <i class="fas fa-lock locked"></i>
+            </button>
+          </div>
+          <div class="error-message" id="confirm-password-error"></div>
+
+          <button type="submit">Register</button>
+          
+        </form>
+          <!-- Loader / Success -->
+          <div id="register-loader" class="loader-container" style="display: none;">
+            <p class="success-message">✅ You Are Successfully Registered, Redirecting You to Login</p>
+            <div class="loader"></div>
+          </div>
+      </div>
+
+      <!-- Login Form -->
+      <div class="form-container login-form" id="login-form-section">
+        <form id="login-form">
+          <h1>Login</h1>
+          <div class="input-icon">
+            <i class="fas fa-user"></i>
+            <input type="text" id="login-username" placeholder="Username" required />
+          </div>
+          <div class="input-icon password-container">
+            <i class="fas fa-lock icon-left"></i>
+            <input type="password" id="login-password" placeholder="Password" required />
+            <button type="button" class="toggle-password" onclick="togglePassword('login-password', this)">
+              <i class="fas fa-lock locked"></i>
+            </button>
+          </div>
+          <p class="error-message" id="login-error" style="display: none;">Invalid login</p>
+          <button type="submit">Login</button>
+          <p><a href="#" id="forgotPasswordLink">Forgot Password?</a></p>
+        </form>
+
+        <!-- Forgot Password Step 1: Email Form -->
+        <form id="forgot-email-form" style="display: none;">
+          <h1>Reset Password</h1>
+          <input type="email" id="resetEmail" placeholder="Enter your email" required />
+          <p class="error-message" id="forgot-email-error"></p>
+          <button type="submit">Send Verification Code</button>
+          <p><a href="#" id="backToLoginLink">Back to Login</a></p>
+        </form>
+
+        <!-- Forgot Password Step 2: Code & New Password -->
+        <form id="reset-password-form" style="display: none;">
+          <h1>Set New Password</h1>
+          <input type="text" id="resetCode" placeholder="Enter verification code" required />
+          <input type="password" id="newPassword" placeholder="New password" required />
+          <input type="password" id="confirmNewPassword" placeholder="Confirm new password" required />
+          <p class="error-message" id="reset-error"></p>
+          <button type="submit">Reset Password</button>
+          <p><a href="#" id="backToLoginFromReset">Back to Login</a></p>
+        </form>
+
+        <div id="login-loader" class="loader-container" style="display: none;">
+          <p class="success-message">✅ Successfully Logged In</p>
+          <div class="loader"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay Panel -->
+    <div class="overlay" id="overlayPanel">
+      <div class="overlay-content">
+        <h1 id="overlayTitle" class="wave-glow">Welcome Back!</h1>
+        <p id="overlayDesc">Log In To Continue Your Journey With Us.</p>
+        <p id="overlaySubText" class="subtext subtext-red">Not Yet Registered ?</p>
+        <button class="toggle-btn" id="toggleBtn">Switch to Register</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+(() => {
+  const authContainer = document.getElementById("authContainer");
+  const regSection = document.getElementById("register-form-section");
+  const logSection = document.getElementById("login-form-section");
+  const registerForm = document.getElementById("register-form");
+  const loginForm = document.getElementById("login-form");
+  const forgotEmailForm = document.getElementById("forgot-email-form");
+  const resetPasswordForm = document.getElementById("reset-password-form");
+  const toggleBtn = document.getElementById("toggleBtn");
+  const overlayTitle = document.getElementById("overlayTitle");
+  const overlayDesc = document.getElementById("overlayDesc");
+  const overlaySubText = document.getElementById("overlaySubText");
+  const usernameInput = document.getElementById("register-username");
+  const emailInput = document.getElementById("register-email");
+  const passwordInput = document.getElementById("register-password");
+  const confirmInput = document.getElementById("register-confirm");
+  const usernameError = document.getElementById("username-error");
+  const emailError = document.getElementById("email-error");
+  const confirmPasswordError = document.getElementById("confirm-password-error");
+
+  let isLogin = false;
+
+  function setWaveText(element, text) {
+    element.innerHTML = "";
+    [...text].forEach((char, i) => {
+      const span = document.createElement("span");
+      span.classList.add("wave-span");
+      span.style.animationDelay = `${i * 0.1}s`;
+      span.textContent = char === " " ? "\u00A0" : char;
+      element.appendChild(span);
+    });
+  }
+
+  function animateOverlay(h1, desc, sub, btnTxt, cls) {
+    overlayTitle.classList.add("fade-out");
+    overlayDesc.classList.add("fade-out");
+    overlaySubText.classList.add("fade-out");
+    toggleBtn.classList.add("fade-out");
+
+    setTimeout(() => {
+      setWaveText(overlayTitle, h1);
+      overlayDesc.textContent = desc;
+      overlaySubText.textContent = sub;
+      toggleBtn.textContent = btnTxt;
+      overlaySubText.className = `subtext ${cls}`;
+      [overlayTitle, overlayDesc, overlaySubText, toggleBtn].forEach(el => {
+        el.classList.remove("fade-out");
+        el.classList.add("fade-in");
+      });
+    }, 300);
+  }
+
+
+  function showLoginPanel() {
+    regSection.classList.remove("active");
+    logSection.classList.add("active");
+    animateOverlay("Welcome!", "Join Us To Explore Our Predictive Maintenance System", "Already Have An Account ?", "Switch to Login", "subtext-green");
+  }
+
+  function showRegisterPanel() {
+    logSection.classList.remove("active");
+    regSection.classList.add("active");
+    animateOverlay("Welcome Back!", "Log In To Continue Your Journey With Us.", "Not Yet Registered ?", "Switch to Register", "subtext-red");
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    isLogin = !isLogin;
+    authContainer.classList.toggle("active");
+    isLogin ? showLoginPanel() : showRegisterPanel();
+  });
+
+
+  document.getElementById("forgotPasswordLink").addEventListener("click", e => {
+    e.preventDefault();
+    loginForm.style.display = "none";
+    forgotEmailForm.style.display = "flex";
+  });
+
+  document.getElementById("backToLoginLink").addEventListener("click", e => {
+    e.preventDefault();
+    loginForm.style.display = "flex";
+    forgotEmailForm.style.display = "none";
+  });
+
+  document.getElementById("backToLoginFromReset").addEventListener("click", e => {
+    e.preventDefault();
+    loginForm.style.display = "flex";
+    resetPasswordForm.style.display = "none";
+  });
+
+    // ===== Password Strength & Confirm Match =====
+  const strengthBar = document.getElementById("strength-bar");
+  const strengthText = document.getElementById("strength-text");
+  const strengthWrapper = document.getElementById("password-strength");
+
+  passwordInput.addEventListener("input", () => {
+    const pass = passwordInput.value;
+    confirmInput.classList.toggle("disabled-confirm", pass.length === 0);
+
+    if (!pass) {
+      strengthWrapper.style.display = "none";
+      strengthText.textContent = "";
+      return;
+    }
+
+    strengthWrapper.style.display = "flex";
+    strengthBar.className = "strength-indicator";
+    strengthText.className = "strength-text";
+
+    if (pass.length < 6) {
+      strengthBar.classList.add("strength-bar-weak");
+      strengthText.textContent = "Weak";
+      strengthText.classList.add("weak");
+    } else if (/[A-Z]/.test(pass) && /\d/.test(pass) && /\W/.test(pass)) {
+      strengthBar.classList.add("strength-bar-strong");
+      strengthText.textContent = "Strong";
+      strengthText.classList.add("strong");
+    } else {
+      strengthBar.classList.add("strength-bar-medium");
+      strengthText.textContent = "Medium";
+      strengthText.classList.add("medium");
+    }
+  });
+
+  confirmInput.addEventListener("input", () => {
+    confirmPasswordError.style.display = "block";
+    if (confirmInput.value !== passwordInput.value) {
+      confirmPasswordError.textContent = "Password did not matched!";
+      confirmPasswordError.style.color = "red";
+    } else {
+      confirmPasswordError.textContent = "Password matched ✅";
+      confirmPasswordError.style.color = "green";
+    }
+  });
+
+  // ===== Registration Form Submit =====
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    usernameError.textContent = "";
+    emailError.textContent = "";
+    confirmPasswordError.textContent = "";
+
+    if (passwordInput.value !== confirmInput.value) {
+      confirmPasswordError.textContent = "Passwords do not match!";
+      return;
+    }
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: usernameInput.value.trim(),
+          email: emailInput.value.trim(),
+          password: passwordInput.value,
+        }),
+      });
+
+      const result = await res.json();
+      if (!res.ok) {
+        let emailExists = false, usernameExists = false;
+        if (Array.isArray(result.detail)) {
+          result.detail.forEach(err => {
+            if (err.msg.includes("Email Already Exists")) emailExists = true;
+            if (err.msg.includes("Username Already Exists")) usernameExists = true;
+          });
+        } else {
+          if (result.detail.includes("Email Already Exists")) emailExists = true;
+          if (result.detail.includes("Username Already Exists")) usernameExists = true;
+        }
+        if (emailExists) {
+          emailError.textContent = "Email Already Exists, Please Switch to Login";
+        } else if (usernameExists) {
+          usernameError.textContent = "Username Already Exists, Choose Another One";
+        }
+        return;
+      }
+
+      // Success
+      registerForm.style.display = "none";
+      document.getElementById("loader-container").style.display = "flex";
+      setTimeout(() => {
+        window.location.href = "combined.html?mode=login";
+      }, 2000);
+    } catch (err) {
+      alert("Registration failed. Try again.");
+    }
+  });
+
+  // ===== Login Form Submit =====
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("login-username").value.trim();
+    const password = document.getElementById("login-password").value.trim();
+    const loginError = document.getElementById("login-error");
+
+    if (!username || !password) {
+      loginError.textContent = "Please enter both username and password!";
+      loginError.style.display = "block";
+      return;
+    }
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ username, password }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        loginError.textContent = data.detail || "Invalid login!";
+        loginError.style.display = "block";
+        return;
+      }
+
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("username", username);
+      loginForm.style.display = "none";
+      document.querySelector("#login-form-section .loader-container").style.display = "flex";
+
+      setTimeout(() => {
+        window.location.href = "machine selection.html";
+      }, 1500);
+    } catch (err) {
+      loginError.textContent = "Something went wrong.";
+      loginError.style.display = "block";
+    }
+  });
+
+  // ===== Forgot Password: Send Code =====
+  forgotEmailForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("resetEmail").value.trim();
+    const error = document.getElementById("forgot-email-error");
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        error.textContent = data.detail || "Failed to send code.";
+        return;
+      }
+
+      forgotEmailForm.style.display = "none";
+      resetPasswordForm.style.display = "flex";
+    } catch {
+      error.textContent = "Network error!";
+    }
+  });
+
+  // ===== Forgot Password: Reset =====
+  resetPasswordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = document.getElementById("resetCode").value.trim();
+    const newPass = document.getElementById("newPassword").value;
+    const confirmNewPass = document.getElementById("confirmNewPassword").value;
+    const error = document.getElementById("reset-error");
+
+    if (newPass !== confirmNewPass) {
+      error.textContent = "Passwords do not match!";
+      return;
+    }
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, new_password: newPass }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        error.textContent = data.detail || "Reset failed!";
+        return;
+      }
+
+      alert("✅ Password reset successful!");
+      resetPasswordForm.style.display = "none";
+      loginForm.style.display = "block";
+    } catch {
+      error.textContent = "Server error during reset.";
+    }
+  });
+
+  // On Load: Check URL param
+  window.addEventListener("DOMContentLoaded", () => {
+    const mode = new URLSearchParams(window.location.search).get("mode");
+    if (mode === "login") {
+      authContainer.classList.add("active");
+      isLogin = true;
+      animateOverlay(
+        "Welcome!",
+        "Join us to explore our Predictive Maintenance System",
+        "Already Have An Account ?",
+        "Switch to Login",
+        "subtext-green"
+      );
+      showLoginPanel();
+    } else {
+      authContainer.classList.remove("active");
+      isLogin = false;
+      animateOverlay(
+        "Welcome Back!",
+        "Log in to continue your journey with us.",
+        "Not Yet Registered ?",
+        "Switch to Register",
+        "subtext-red"
+      );
+      showRegisterPanel();
+    }
+    setWaveText(overlayTitle, overlayTitle.textContent);
+  });
+})();
+</script>
+
+
+
+  <a href="landing page.html">
+    <button class="fab" title="Home">🏠</button>
+  </a>
+
+</body>
+</html>

@@ -1,5 +1,8 @@
 # 🔧 Predictive Maintenance System
 
+<img width="960" height="494" alt="image" src="https://github.com/user-attachments/assets/d511fdcb-2d0d-4b3a-9b8e-dcf7c6d0db4b" />
+
+
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104.1-green)](https://fastapi.tiangolo.com/)
 [![MLflow](https://img.shields.io/badge/MLflow-2.9.2-orange)](https://mlflow.org/)
